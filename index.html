@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="jao-versao" content="87">
 <title>JAO Creative — João, designer gráfico</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -1150,10 +1151,14 @@ om.addEventListener('click',()=>{if(imgs.length>1)show(++cur)});
 <script>
 /* galeria em papel amassado v3 (canvas 2D, funciona em qualquer aparelho) */
 (()=>{const box=document.querySelector('.pc');if(!box)return;const cv=box.querySelector('.pc-c'),ctx=cv.getContext('2d');if(!ctx)return;
-const items=[...document.querySelectorAll('.fps .fp')].map(f=>{const m=(f.style.getPropertyValue('--img')||'').match(/url\(["']?(.*?)["']?\)$/);const c=f.querySelector('.fp-card');return{u:m&&m[1],t:c.querySelector('h3').textContent,s:c.querySelector('p').textContent,h:c.querySelector('a').href}}).filter(x=>x.u);
+const srcOf=f=>{const tries=[f.style.getPropertyValue('--img'),f.getAttribute('style')||'',getComputedStyle(f.querySelector('.fp-art')||f).backgroundImage];for(const t of tries){const m=String(t).match(/url\(\s*["']?(data:image\/[a-z]+;base64,[A-Za-z0-9+/=]+|[^"')]+)["']?\s*\)/);if(m)return m[1].trim()}return null};
+const items=[...document.querySelectorAll('.fps .fp')].map(f=>{const m=[0,srcOf(f)];const c=f.querySelector('.fp-card');return{u:m&&m[1],t:c.querySelector('h3').textContent,s:c.querySelector('p').textContent,h:c.querySelector('a').href}}).filter(x=>x.u);
 if(!items.length)return;const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const TW=600,TH=750;const texs=[];
-const ld=items.map((it,i)=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=TW;c.height=TH;c.getContext('2d').drawImage(im,0,0,TW,TH);texs[i]=c;res()};im.onerror=rej;im.src=it.u}));
+const ph=document.createElement('canvas');ph.width=TW;ph.height=TH;{const g=ph.getContext('2d');g.fillStyle='#e9e6dc';g.fillRect(0,0,TW,TH)}
+items.forEach((it,i)=>{texs[i]=ph;const set=src=>{const c=document.createElement('canvas');c.width=TW;c.height=TH;try{c.getContext('2d').drawImage(src,0,0,TW,TH);texs[i]=c}catch(e){}};
+ const f=document.querySelectorAll('.fps .fp')[i],art=f&&f.querySelector('.fp-art');
+ const im=new Image();im.onload=()=>set(im);im.onerror=()=>{try{fetch(it.u).then(r=>r.blob()).then(b=>createImageBitmap?createImageBitmap(b).then(set):null).catch(()=>{})}catch(e){}};im.src=it.u});
 const hash=(x,y,s)=>{const h=Math.sin(x*127.1+y*311.7+s*74.7)*43758.5453;return h-Math.floor(h)};
 const vn=(x,y,s)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);const a=hash(xi,yi,s),b=hash(xi+1,yi,s),c=hash(xi,yi+1,s),d=hash(xi+1,yi+1,s);return (a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v)*2-1};
 const W=2.4,H=3,STEP=W*1.02,GX=10,GY=12;const N=Math.max(7,items.length*Math.ceil(7/items.length));
@@ -1198,7 +1203,7 @@ function loop(now){requestAnimationFrame(loop);if(!vis||!box.classList.contains(
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,Wd,Hd);const span=N*STEP,lim=(Wd/2)/F*Z0+W;let best=1e9,bi=0;const list=[];
  cards.forEach((c,i)=>{let x=((i*STEP-o)%span+span)%span;if(x>span/2)x-=span;if(Math.abs(x)<best){best=Math.abs(x);bi=c.idx}if(Math.abs(x)<lim)list.push([c,x,i])});
  list.sort((m,n)=>Math.abs(n[1])-Math.abs(m[1]));for(const [c,x,i] of list)drawCard(c,x,now,i);setCap(bi)}
-Promise.all(ld).then(()=>{box.classList.add('on');rs();requestAnimationFrame(loop)}).catch(()=>{});
+box.classList.add('on');rs();requestAnimationFrame(loop);
 })();
 </script>
 </body>
